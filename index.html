@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дневник саморегуляции - техника психологической разгрузки</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-nav="home">
+        <span class="brand-icon">◈</span>
+        <span>Дневник саморегуляции</span>
+      </a>
+
+      <nav class="nav">
+        <button class="nav-link active" data-nav="home">Обзор</button>
+        <button class="nav-link" data-nav="diary">Запись</button>
+        <button class="nav-link" data-nav="history">История <span class="badge" id="entriesBadge">0</span></button>
+        <button class="nav-link" data-nav="gratitude">Благодарности</button>
+        <button class="nav-link" data-nav="techniques">Техники</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="theme-btn" id="helpToggle" title="Как пользоваться">?</button>
+        <button class="theme-btn" id="themeToggle" title="Переключить тему">☀ / ☾</button>
+        <span class="live-dot"><span class="dot"></span> локально, без сети</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================= ОБЗОР ================= -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div>
+          <h1 class="hero-title">ДНЕВНИК САМОРЕГУЛЯЦИИ</h1>
+          <div class="hero-meta">
+            <span class="pill pill-accent">10-15 минут в день</span>
+            <span>метод экспрессивного письма</span>
+            <span>·</span>
+            <span>проект ученика 10 "А" класса</span>
+          </div>
+        </div>
+        <div class="hero-action">
+          <button class="btn btn-primary" data-nav="diary">Начать запись →</button>
+        </div>
+      </div>
+
+      <div class="subtabs">
+        <button class="subtab active" data-nav="home">Обзор дневника</button>
+        <button class="subtab" data-nav="techniques">Техники</button>
+      </div>
+
+      <div class="overview-grid">
+        <div class="overview-main">
+          <h2 class="section-title">Последние записи</h2>
+          <p class="muted">Свежие наблюдения из дневника · обновлено <span id="todayLabel"></span></p>
+
+          <div class="timeline" id="homeTimeline">
+            <!-- заполняется JS -->
+          </div>
+
+          <div class="stat-row" id="homeStats">
+            <!-- заполняется JS -->
+          </div>
+        </div>
+
+        <aside class="overview-side">
+          <div class="quote-card" id="quoteCard">
+            <div class="quote-top">
+              <div class="quote-mark">“</div>
+              <button class="btn-icon quote-refresh" id="quoteRefresh" title="Другая цитата">↻</button>
+            </div>
+            <p id="quoteText"></p>
+            <span class="muted" id="quoteAuthor"></span>
+          </div>
+
+          <div class="card mini-card">
+            <h3>Правило безопасности</h3>
+            <p class="muted">Не перечитывайте тяжёлые записи сразу после написания. Закройте дневник и переключитесь на спокойное действие.</p>
+            <button class="btn btn-ghost" data-nav="techniques">Открыть дыхательную практику</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= МАСТЕР ЗАПИСИ ================= -->
+    <section class="page" id="page-diary">
+      <h1 class="page-title">Новая запись</h1>
+      <p class="muted">Бережная письменная разгрузка. Заполняйте по шагам - можно пропускать поля.</p>
+
+      <div class="wizard">
+        <div class="steps-bar">
+          <div class="step-item active" data-step="1"><span>1</span> Стоп-пауза</div>
+          <div class="step-item" data-step="2"><span>2</span> Выгрузка эмоций</div>
+          <div class="step-item" data-step="3"><span>3</span> Поиск фактов</div>
+          <div class="step-item" data-step="4"><span>4</span> Точка опоры</div>
+        </div>
+
+        <!-- Шаг 1 -->
+        <div class="wizard-step active" data-step="1">
+          <label class="field-label">Уровень напряжения: <strong id="stressValue">5</strong> / 10</label>
+          <input type="range" id="stressRange" min="1" max="10" value="5" class="range" />
+          <div class="range-scale"><span>1 - спокойно</span><span>10 - на пределе</span></div>
+          <p class="hint">Выделите 10 минут тишины. Выберите удобный формат - сайт сам сохранит запись.</p>
+          <div class="wizard-actions">
+            <button class="btn btn-primary" data-next="2">Далее →</button>
+          </div>
+        </div>
+
+        <!-- Шаг 2 -->
+        <div class="wizard-step" data-step="2">
+          <label class="field-label" for="situation">Что произошло?</label>
+          <textarea id="situation" rows="3" placeholder="Опишите ситуацию и назовите чувства без самокритики: «Я злюсь / тревожусь / устал из-за того, что...»"></textarea>
+
+          <label class="field-label">Чувства (нажмите, чтобы выбрать)</label>
+          <div class="chips" id="emotionChips">
+            <button class="chip" data-emotion="Тревога">Тревога</button>
+            <button class="chip" data-emotion="Злость">Злость</button>
+            <button class="chip" data-emotion="Усталость">Усталость</button>
+            <button class="chip" data-emotion="Грусть">Грусть</button>
+            <button class="chip" data-emotion="Стыд">Стыд</button>
+            <button class="chip" data-emotion="Радость">Радость</button>
+            <button class="chip" data-emotion="Растерянность">Растерянность</button>
+            <button class="chip" data-emotion="Облегчение">Облегчение</button>
+          </div>
+
+          <label class="field-label" for="bodyReaction">Где в теле напряжение?</label>
+          <input type="text" id="bodyReaction" placeholder="Например: тяжесть в плечах, сжатые кулаки" />
+
+          <!-- МЕДИА -->
+          <div class="media-block">
+            <label class="field-label">Медиа-материалы <span class="muted">(необязательно)</span></label>
+
+            <div class="media-row">
+              <label class="btn btn-ghost file-btn">
+                📷 Добавить фото
+                <input type="file" id="photoInput" accept="image/*" multiple hidden />
+              </label>
+              <span class="muted media-hint">до 3 фото · автоматически сжимаются</span>
+            </div>
+            <div class="photo-preview" id="photoPreview"></div>
+
+            <div class="media-row video-row">
+              <input type="text" id="videoUrl" placeholder="Ссылка на видео (YouTube / VK / Rutube / .mp4) - необязательно" />
+            </div>
+            <div class="video-preview" id="videoPreview"></div>
+          </div>
+
+          <div class="wizard-actions">
+            <button class="btn btn-ghost" data-next="1">← Назад</button>
+            <button class="btn btn-primary" data-next="3">Далее →</button>
+          </div>
+        </div>
+
+        <!-- Шаг 3 -->
+        <div class="wizard-step" data-step="3">
+          <label class="field-label" for="fact">Реальный факт (что произошло на самом деле)</label>
+          <textarea id="fact" rows="2" placeholder="Только факты, без оценок"></textarea>
+
+          <label class="field-label" for="assumption">Тревожный прогноз / автоматическая мысль</label>
+          <textarea id="assumption" rows="2" placeholder="Чего именно я опасаюсь в этой ситуации?"></textarea>
+
+          <div class="wizard-actions">
+            <button class="btn btn-ghost" data-next="2">← Назад</button>
+            <button class="btn btn-primary" data-next="4">Далее →</button>
+          </div>
+        </div>
+
+        <!-- Шаг 4 -->
+        <div class="wizard-step" data-step="4">
+          <label class="field-label" for="actionStep">Шаг в зоне моего контроля</label>
+          <input type="text" id="actionStep" placeholder="Например: повторю план тем за 40 минут и лягу спать в 23:00" />
+
+          <label class="field-label" for="resource">Ресурс дня (за что я благодарен)</label>
+          <input type="text" id="resource" placeholder="Например: поддержка друга на перемене" />
+
+          <div class="wizard-actions">
+            <button class="btn btn-ghost" data-next="3">← Назад</button>
+            <button class="btn btn-primary" id="saveEntry">Сохранить запись</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="safety-banner">
+        <strong>Правило безопасности:</strong> не перечитывайте тяжёлые записи сразу после написания. Закройте дневник и переключитесь на спокойное действие.
+      </div>
+    </section>
+
+    <!-- ================= ИСТОРИЯ ================= -->
+    <section class="page" id="page-history">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">История записей</h1>
+          <p class="muted">Динамика напряжения и накопленные наблюдения.</p>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn btn-ghost" id="exportBtn">Экспорт .json</button>
+          <button class="btn btn-ghost" id="demoBtn">Добавить демо-запись</button>
+          <button class="btn btn-danger" id="clearBtn">Очистить всё</button>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Динамика уровня напряжения</h3>
+        <canvas id="stressChart" height="90"></canvas>
+      </div>
+
+      <div class="filter-row">
+        <label class="field-label" for="emotionFilter">Фильтр по эмоции:</label>
+        <select id="emotionFilter" class="select">
+          <option value="">Все эмоции</option>
+        </select>
+      </div>
+
+      <div class="entries-list" id="entriesList"></div>
+    </section>
+
+    <!-- ================= БЛАГОДАРНОСТИ ================= -->
+    <section class="page" id="page-gratitude">
+      <h1 class="page-title">Дневник благодарности</h1>
+      <p class="muted">Ежедневно фиксируйте 3-5 позитивных событий - это смещает фокус внимания с тревоги на опору.</p>
+
+      <div class="gratitude-form">
+        <input type="text" id="gratitudeInput" placeholder="Одно хорошее событие дня..." />
+        <button class="btn btn-primary" id="addGratitude">Добавить</button>
+      </div>
+      <div class="gratitude-list" id="gratitudeList"></div>
+    </section>
+
+    <!-- ================= ТЕХНИКИ ================= -->
+    <section class="page" id="page-techniques">
+      <h1 class="page-title">Техники психологической разгрузки</h1>
+      <p class="muted">Альтернативные практики и сравнение с личным дневником.</p>
+
+      <!-- Дыхательный тренажёр -->
+      <div class="card breathing-card">
+        <div class="breathing-left">
+          <h3>Квадратное дыхание 4-4-4-4</h3>
+          <p class="muted">Активирует парасимпатическую нервную систему и замедляет пульс за 2-3 минуты.</p>
+          <div class="breathing-controls">
+            <button class="btn btn-primary" id="breathToggle">Запустить</button>
+            <span class="breath-status" id="breathStatus">Готово</span>
+          </div>
+        </div>
+        <div class="breathing-right">
+          <div class="breath-circle" id="breathCircle">
+            <span id="breathPhase">4</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Карточки техник -->
+      <div class="tech-grid">
+        <div class="card">
+          <h3>Дыхательные практики</h3>
+          <p class="muted">Квадратное дыхание (4-4-4-4) и удлинённый выдох. Скорость эффекта: мгновенная (1-3 мин).</p>
+        </div>
+        <div class="card">
+          <h3>Физическая активность</h3>
+          <p class="muted">Бег, плавание, растяжка, прогулки. Снижают гормоны стресса и стимулируют эндорфины.</p>
+        </div>
+        <div class="card">
+          <h3>Медитация и осознанность</h3>
+          <p class="muted">Практики осознанного внимания к настоящему моменту останавливают поток тревожных мыслей.</p>
+        </div>
+        <div class="card">
+          <h3>Арт-терапия и творчество</h3>
+          <p class="muted">Рисование, музыка, лепка - выражение переживаний через образы, когда трудно подобрать слова.</p>
+        </div>
+      </div>
+
+      <!-- Сравнительная таблица -->
+      <div class="card">
+        <h3>Сравнительный анализ техник</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Техника</th>
+                <th>Скорость эффекта</th>
+                <th>Глубина анализа</th>
+                <th>Условия и затраты</th>
+                <th>Доступность в школе</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Личный дневник</strong></td>
+                <td>Средняя (10-15 мин)</td>
+                <td>Высокая - структурирует причины стресса</td>
+                <td>Минимальные</td>
+                <td>Высокая</td>
+              </tr>
+              <tr>
+                <td>Дыхательные практики</td>
+                <td>Мгновенная (1-3 мин)</td>
+                <td>Низкая - снимает симптом</td>
+                <td>Не требуются</td>
+                <td>Максимальная</td>
+              </tr>
+              <tr>
+                <td>Физическая активность</td>
+                <td>Средняя (20-40 мин)</td>
+                <td>Низкая - телесная разрядка</td>
+                <td>Нужно пространство</td>
+                <td>Ограниченная</td>
+              </tr>
+              <tr>
+                <td>Медитация</td>
+                <td>Средняя (10-20 мин)</td>
+                <td>Средняя - наблюдение без анализа</td>
+                <td>Нужна тишина и навык</td>
+                <td>Средняя</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-top:12px;">Вывод: в отличие от дыхания и спорта, личный дневник позволяет не просто снять симптом, а найти и осмыслить причину тревоги.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= ОНБОРДИНГ ================= -->
+  <div class="onboarding-overlay" id="onboardingOverlay">
+    <div class="onboarding-card">
+      <div class="onboarding-dots" id="onboardingDots"></div>
+      <div class="onboarding-slide active" data-slide="0">
+        <div class="onboarding-icon">🔒</div>
+        <h3>Всё остаётся у вас</h3>
+        <p class="muted">Записи хранятся только в вашем браузере (localStorage). Никакой регистрации, серверов и передачи данных - можно быть предельно честным.</p>
+      </div>
+      <div class="onboarding-slide" data-slide="1">
+        <div class="onboarding-icon">⏱</div>
+        <h3>10-15 минут в день</h3>
+        <p class="muted">Четыре шага: стоп-пауза → выгрузка эмоций → поиск фактов → точка опоры. Можно прикрепить фото или ссылку на видео.</p>
+      </div>
+      <div class="onboarding-slide" data-slide="2">
+        <div class="onboarding-icon">🌿</div>
+        <h3>Правило безопасности</h3>
+        <p class="muted">Не перечитывайте тяжёлые записи сразу после написания. Закройте дневник и переключитесь на спокойное действие - например, на дыхательную практику.</p>
+      </div>
+
+      <div class="onboarding-actions">
+        <button class="btn btn-ghost" id="onboardingSkip">Пропустить</button>
+        <button class="btn btn-primary" id="onboardingNext">Далее →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  /* =========================================================
+     ХРАНИЛИЩЕ
+  ========================================================= */
+  const KEYS = {
+    entries: 'diary_entries_v1',
+    gratitude: 'diary_gratitude_v1',
+    theme: 'diary_theme_v1',
+    onboarding: 'diary_onboarding_v1'
+  };
+  const store = {
+    getEntries: () => JSON.parse(localStorage.getItem(KEYS.entries) || '[]'),
+    saveEntries: (v) => localStorage.setItem(KEYS.entries, JSON.stringify(v)),
+    getGratitude: () => JSON.parse(localStorage.getItem(KEYS.gratitude) || '[]'),
+    saveGratitude: (v) => localStorage.setItem(KEYS.gratitude, JSON.stringify(v)),
+  };
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  /* =========================================================
+     ЦИТАТЫ (15 шт., случайная при загрузке)
+  ========================================================= */
+  const QUOTES = [
+    { text: 'Перевод переживаний в текст снижает активность миндалевидного тела мозга и уменьшает уровень стресса.', author: 'Дж. Пеннебейкер, метод экспрессивного письма' },
+    { text: 'Между стимулом и реакцией есть пространство. В этом пространстве - наша свобода выбора.', author: 'Виктор Франкл' },
+    { text: 'Ты не можешь остановить волны, но можешь научиться сёрфингу.', author: 'Джон Кабат-Зинн' },
+    { text: 'Эмоция, названная словом, перестаёт быть хозяином.', author: 'Дэн Сигел' },
+    { text: 'Стресс - это не то, что с тобой происходит, а то, как ты на это реагируешь.', author: 'Ганс Селье' },
+    { text: 'Дыхание - это мост между телом и разумом.', author: 'Тит Нат Хан' },
+    { text: 'Написание дневника - это разговор с самим собой, в котором ты наконец слушаешь.', author: 'неизвестный автор' },
+    { text: 'Тревога живёт в будущем, депрессия - в прошлом. Спокойствие - в настоящем.', author: 'народная мудрость' },
+    { text: 'Пока мы не сделаем бессознательное сознательным, оно будет управлять нашей жизнью, а мы будем называть это судьбой.', author: 'Карл Густав Юнг' },
+    { text: 'Не подавляй эмоции - переводи их в действие и смысл.', author: 'Аристотель (по мотивам)' },
+    { text: 'Маленький шаг в зоне контроля сильнее большого плана в зоне тревоги.', author: 'из практики саморегуляции' },
+    { text: 'Благодарность - это не отрицание трудностей, а напоминание, что опора есть.', author: 'из практики дневника благодарности' },
+    { text: 'Усталость - это не слабость, а сигнал, что телу нужна пауза.', author: 'из практики психологической разгрузки' },
+    { text: 'То, что ты пишешь честно, перестаёт быть неподъёмным.', author: 'из метода экспрессивного письма' },
+    { text: 'Спокойствие - это навык, а не удача.', author: 'из практики осознанности' }
+  ];
+
+  let currentQuoteIndex = -1;
+  function showRandomQuote() {
+    let idx;
+    do { idx = Math.floor(Math.random() * QUOTES.length); } while (idx === currentQuoteIndex && QUOTES.length > 1);
+    currentQuoteIndex = idx;
+    const q = QUOTES[idx];
+    document.getElementById('quoteText').textContent = q.text;
+    document.getElementById('quoteAuthor').textContent = '- ' + q.author;
+  }
+  document.getElementById('quoteRefresh').addEventListener('click', showRandomQuote);
+
+  /* =========================================================
+     НАВИГАЦИЯ
+  ========================================================= */
+  const pages = document.querySelectorAll('.page');
+  const navBtns = document.querySelectorAll('[data-nav]');
+
+  function goTo(pageId) {
+    pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + pageId));
+    document.querySelectorAll('.nav-link').forEach(b => b.classList.toggle('active', b.dataset.nav === pageId));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (pageId === 'home') renderHome();
+    if (pageId === 'history') { renderHistory(); renderChart(); }
+    if (pageId === 'gratitude') renderGratitude();
+  }
+
+  navBtns.forEach(b => b.addEventListener('click', (e) => {
+    e.preventDefault();
+    goTo(b.dataset.nav);
+  }));
+
+  /* =========================================================
+     ТЕМА
+  ========================================================= */
+  const html = document.documentElement;
+  html.setAttribute('data-theme', localStorage.getItem(KEYS.theme) || 'dark');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem(KEYS.theme, next);
+    if (document.getElementById('page-history').classList.contains('active')) renderChart();
+  });
+
+  /* =========================================================
+     МАСТЕР ЗАПИСИ
+  ========================================================= */
+  const stressRange = document.getElementById('stressRange');
+  const stressValue = document.getElementById('stressValue');
+  stressRange.addEventListener('input', () => stressValue.textContent = stressRange.value);
+
+  const stepItems = document.querySelectorAll('.step-item');
+  const wizardSteps = document.querySelectorAll('.wizard-step');
+
+  function showWizardStep(n) {
+    wizardSteps.forEach(s => s.classList.toggle('active', s.dataset.step === String(n)));
+    stepItems.forEach(s => {
+      const num = Number(s.dataset.step);
+      s.classList.toggle('active', num === n);
+      s.classList.toggle('done', num < n);
+    });
+  }
+
+  document.querySelectorAll('[data-next]').forEach(btn =>
+    btn.addEventListener('click', () => showWizardStep(Number(btn.dataset.next)))
+  );
+
+  // Чипы эмоций
+  const selectedEmotions = new Set();
+  document.querySelectorAll('#emotionChips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const em = chip.dataset.emotion;
+      if (selectedEmotions.has(em)) { selectedEmotions.delete(em); chip.classList.remove('selected'); }
+      else { selectedEmotions.add(em); chip.classList.add('selected'); }
+    });
+  });
+
+  /* =========================================================
+     МЕДИА: ФОТО (сжатие) + ВИДЕО (ссылка)
+  ========================================================= */
+  let attachedPhotos = []; // массив dataURL
+  const photoInput = document.getElementById('photoInput');
+  const photoPreview = document.getElementById('photoPreview');
+  const videoUrlInput = document.getElementById('videoUrl');
+  const videoPreview = document.getElementById('videoPreview');
+
+  function renderPhotoPreview() {
+    photoPreview.innerHTML = attachedPhotos.map((src, i) => `
+      <div class="photo-thumb">
+        <img src="${src}" alt="фото ${i + 1}" />
+        <button type="button" class="photo-remove" onclick="removePhoto(${i})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  window.removePhoto = function(i) {
+    attachedPhotos.splice(i, 1);
+    renderPhotoPreview();
+  };
+
+  function compressImage(file, maxSide = 900, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            const ratio = Math.min(maxSide / width, maxSide / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  photoInput.addEventListener('change', async (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    for (const file of files) {
+      if (attachedPhotos.length >= 3) { toast('Можно прикрепить не более 3 фото'); break; }
+      if (!file.type.startsWith('image/')) continue;
+      try {
+        const dataUrl = await compressImage(file);
+        attachedPhotos.push(dataUrl);
+      } catch { toast('Не удалось обработать фото'); }
+    }
+    renderPhotoPreview();
+  });
+
+  function getVideoEmbed(url) {
+    if (!url) return null;
+    const u = url.trim();
+    // YouTube
+    let m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{11})/);
+    if (m) return { type: 'iframe', src: `https://www.youtube.com/embed/${m[1]}` };
+    // Rutube
+    m = u.match(/rutube\.ru\/video\/([\w-]+)/);
+    if (m) return { type: 'iframe', src: `https://rutube.ru/play/embed/${m[1]}` };
+    // VK video (упрощённо)
+    m = u.match(/vk\.com\/video(-?\d+)_(\d+)/);
+    if (m) return { type: 'iframe', src: `https://vk.com/video_ext.php?oid=${m[1]}&id=${m[2]}&hd=2` };
+    // Прямая ссылка на mp4/webm
+    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(u)) return { type: 'video', src: u };
+    return { type: 'link', src: u };
+  }
+
+  function renderVideoPreview() {
+    const info = getVideoEmbed(videoUrlInput.value);
+    if (!info) { videoPreview.innerHTML = ''; return; }
+    if (info.type === 'iframe') {
+      videoPreview.innerHTML = `<div class="video-frame"><iframe src="${info.src}" allowfullscreen loading="lazy"></iframe></div>`;
+    } else if (info.type === 'video') {
+      videoPreview.innerHTML = `<div class="video-frame"><video src="${info.src}" controls></video></div>`;
+    } else {
+      videoPreview.innerHTML = `<p class="muted">Ссылка будет сохранена: <a href="${escapeHtml(info.src)}" target="_blank" rel="noopener">${escapeHtml(info.src)}</a></p>`;
+    }
+  }
+  videoUrlInput.addEventListener('input', renderVideoPreview);
+  videoUrlInput.addEventListener('change', renderVideoPreview);
+
+  function renderMediaHtml(entry) {
+    let html = '';
+    if (entry.photos && entry.photos.length) {
+      html += `<div class="entry-photos">` +
+        entry.photos.map(src => `<img src="${src}" alt="фото к записи" loading="lazy" />`).join('') +
+        `</div>`;
+    }
+    if (entry.video) {
+      const info = getVideoEmbed(entry.video);
+      if (info && info.type === 'iframe') {
+        html += `<div class="video-frame entry-video"><iframe src="${info.src}" allowfullscreen loading="lazy"></iframe></div>`;
+      } else if (info && info.type === 'video') {
+        html += `<div class="video-frame entry-video"><video src="${info.src}" controls></video></div>`;
+      } else if (info) {
+        html += `<p class="muted"><strong>Видео:</strong> <a href="${escapeHtml(info.src)}" target="_blank" rel="noopener">${escapeHtml(info.src)}</a></p>`;
+      }
+    }
+    return html;
+  }
+
+  // Сохранение записи
+  document.getElementById('saveEntry').addEventListener('click', () => {
+    const entry = {
+      id: Date.now(),
+      date: new Date().toISOString(),
+      stress: Number(stressRange.value),
+      situation: document.getElementById('situation').value.trim(),
+      emotions: [...selectedEmotions],
+      body: document.getElementById('bodyReaction').value.trim(),
+      fact: document.getElementById('fact').value.trim(),
+      assumption: document.getElementById('assumption').value.trim(),
+      step: document.getElementById('actionStep').value.trim(),
+      resource: document.getElementById('resource').value.trim(),
+      photos: [...attachedPhotos],
+      video: videoUrlInput.value.trim() || null,
+    };
+
+    if (!entry.situation && !entry.fact && !entry.step && !entry.photos.length && !entry.video) {
+      toast('Заполните хотя бы одно поле перед сохранением');
+      return;
+    }
+
+    const entries = store.getEntries();
+    entries.unshift(entry);
+    try {
+      store.saveEntries(entries);
+    } catch {
+      toast('Хранилище переполнено - уменьшите количество фото');
+      return;
+    }
+
+    // сброс формы
+    stressRange.value = 5; stressValue.textContent = '5';
+    ['situation','bodyReaction','fact','assumption','actionStep','resource'].forEach(id => document.getElementById(id).value = '');
+    selectedEmotions.clear();
+    document.querySelectorAll('#emotionChips .chip').forEach(c => c.classList.remove('selected'));
+    attachedPhotos = [];
+    renderPhotoPreview();
+    videoUrlInput.value = '';
+    renderVideoPreview();
+    showWizardStep(1);
+
+    toast('Запись сохранена. Не перечитывайте тяжёлое сразу - переключитесь на спокойное действие.');
+    updateBadge();
+    goTo('history');
+  });
+
+  /* =========================================================
+     ГЛАВНАЯ (ОБЗОР)
+  ========================================================= */
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  }
+
+  function renderHome() {
+    document.getElementById('todayLabel').textContent =
+      new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const entries = store.getEntries();
+    const timeline = document.getElementById('homeTimeline');
+
+    if (!entries.length) {
+      timeline.innerHTML = `
+        <div class="empty-state">
+          <p class="muted">Записей пока нет. Сделайте первую - это займёт 10 минут.</p>
+          <button class="btn btn-primary" data-nav="diary">Начать запись →</button>
+        </div>`;
+      timeline.querySelector('[data-nav]').addEventListener('click', () => goTo('diary'));
+    } else {
+      timeline.innerHTML = entries.slice(0, 5).map(e => {
+        const text = e.situation || e.fact || 'Запись без описания';
+        const emo = e.emotions.length ? ` <span class="tag">${e.emotions.join(', ')}</span>` : '';
+        const mediaCount = (e.photos?.length || 0) + (e.video ? 1 : 0);
+        const mediaBadge = mediaCount ? `<span class="media-badge">📎 ${mediaCount}</span>` : '';
+        return `
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">${fmtDate(e.date)}</div>
+            <div class="timeline-content">
+              <span class="stress-tag">Напряжение ${e.stress}/10</span>
+              ${escapeHtml(text)}${emo} ${mediaBadge}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    const avg = entries.length
+      ? (entries.reduce((s, e) => s + e.stress, 0) / entries.length).toFixed(1)
+      : '-';
+    const last = entries[0] ? entries[0].stress + '/10' : '-';
+
+    document.getElementById('homeStats').innerHTML = `
+      <div class="stat"><span class="stat-num">${entries.length}</span><span class="muted">всего записей</span></div>
+      <div class="stat"><span class="stat-num">${avg}</span><span class="muted">среднее напряжение</span></div>
+      <div class="stat"><span class="stat-num">${last}</span><span class="muted">последняя запись</span></div>
+    `;
+  }
+
+  /* =========================================================
+     ИСТОРИЯ
+  ========================================================= */
+  function updateBadge() {
+    document.getElementById('entriesBadge').textContent = store.getEntries().length;
+  }
+
+  function renderHistory() {
+    const entries = store.getEntries();
+    const filter = document.getElementById('emotionFilter').value;
+    const list = document.getElementById('entriesList');
+
+    const allEmotions = new Set();
+    entries.forEach(e => (e.emotions || []).forEach(x => allEmotions.add(x)));
+    const select = document.getElementById('emotionFilter');
+    const cur = select.value;
+    select.innerHTML = '<option value="">Все эмоции</option>' +
+      [...allEmotions].map(x => `<option value="${x}">${x}</option>`).join('');
+    select.value = cur;
+
+    const filtered = filter ? entries.filter(e => (e.emotions || []).includes(filter)) : entries;
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state"><p class="muted">Нет записей по выбранному фильтру.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(e => `
+      <div class="entry-card">
+        <div class="entry-head">
+          <span class="entry-date">${new Date(e.date).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+          <span class="stress-tag">${e.stress}/10</span>
+          <button class="btn-icon" title="Удалить" onclick="deleteEntry(${e.id})">✕</button>
+        </div>
+        ${e.situation ? `<p><strong>Ситуация:</strong> ${escapeHtml(e.situation)}</p>` : ''}
+        ${e.emotions?.length ? `<div class="entry-emotions">${e.emotions.map(x => `<span class="tag">${x}</span>`).join('')}</div>` : ''}
+        ${e.body ? `<p><strong>Тело:</strong> ${escapeHtml(e.body)}</p>` : ''}
+        ${renderMediaHtml(e)}
+        ${e.fact ? `<p><strong>Факт:</strong> ${escapeHtml(e.fact)}</p>` : ''}
+        ${e.assumption ? `<p><strong>Тревожный прогноз:</strong> ${escapeHtml(e.assumption)}</p>` : ''}
+        ${e.step ? `<p><strong>Шаг:</strong> ${escapeHtml(e.step)}</p>` : ''}
+        ${e.resource ? `<p><strong>Ресурс:</strong> ${escapeHtml(e.resource)}</p>` : ''}
+      </div>
+    `).join('');
+  }
+
+  window.deleteEntry = function(id) {
+    const entries = store.getEntries().filter(e => e.id !== id);
+    store.saveEntries(entries);
+    updateBadge();
+    renderHistory();
+    renderChart();
+  };
+
+  document.getElementById('emotionFilter').addEventListener('change', renderHistory);
+
+  /* График */
+  let chartInstance = null;
+  function renderChart() {
+    const entries = [...store.getEntries()].reverse();
+    const canvas = document.getElementById('stressChart');
+    if (!window.Chart) return;
+    if (chartInstance) chartInstance.destroy();
+
+    const styles = getComputedStyle(document.documentElement);
+    const accent = styles.getPropertyValue('--accent').trim() || '#e8962e';
+    const grid = styles.getPropertyValue('--border').trim() || '#3a3228';
+    const text = styles.getPropertyValue('--text-muted').trim() || '#a89c8c';
+
+    chartInstance = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: entries.map(e => new Date(e.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })),
+        datasets: [{
+          label: 'Напряжение',
+          data: entries.map(e => e.stress),
+          borderColor: accent,
+          backgroundColor: 'rgba(232,150,46,0.15)',
+          fill: true,
+          tension: 0.35,
+          pointBackgroundColor: accent,
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { min: 0, max: 10, ticks: { color: text }, grid: { color: grid } },
+          x: { ticks: { color: text }, grid: { color: grid } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  /* Экспорт / очистка / демо */
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(store.getEntries(), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'diary-export.json'; a.click();
+    URL.revokeObjectURL(url);
+    toast('Дневник экспортирован в файл');
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (confirm('Удалить все записи дневника? Это действие необратимо.')) {
+      store.saveEntries([]);
+      updateBadge(); renderHistory(); renderChart(); renderHome();
+      toast('Все записи удалены');
+    }
+  });
+
+  document.getElementById('demoBtn').addEventListener('click', () => {
+    const entries = store.getEntries();
+    entries.unshift({
+      id: Date.now(),
+      date: new Date().toISOString(),
+      stress: 8,
+      situation: 'Завтра пробный экзамен, осталось повторить две темы.',
+      emotions: ['Тревога'],
+      body: 'Тяжесть в плечах',
+      fact: 'Завтра пробный экзамен, осталось повторить две темы.',
+      assumption: 'Я всё забуду и не справлюсь.',
+      step: 'Повторю план тем за 40 минут и лягу спать в 23:00.',
+      resource: 'Поддержка друга на перемене.',
+      photos: [],
+      video: null
+    });
+    store.saveEntries(entries);
+    updateBadge(); renderHistory(); renderChart(); renderHome();
+    toast('Демо-запись добавлена');
+  });
+
+  /* =========================================================
+     БЛАГОДАРНОСТИ
+  ========================================================= */
+  function renderGratitude() {
+    const items = store.getGratitude();
+    const list = document.getElementById('gratitudeList');
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state"><p class="muted">Пока пусто. Запишите первое хорошее событие дня.</p></div>`;
+      return;
+    }
+    list.innerHTML = items.map((it, i) => `
+      <div class="gratitude-item">
+        <span>${escapeHtml(it.text)}</span>
+        <span class="muted">${new Date(it.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</span>
+        <button class="btn-icon" onclick="deleteGratitude(${i})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  window.deleteGratitude = function(i) {
+    const items = store.getGratitude();
+    items.splice(i, 1);
+    store.saveGratitude(items);
+    renderGratitude();
+  };
+
+  document.getElementById('addGratitude').addEventListener('click', () => {
+    const input = document.getElementById('gratitudeInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const items = store.getGratitude();
+    items.unshift({ text, date: new Date().toISOString() });
+    store.saveGratitude(items);
+    input.value = '';
+    renderGratitude();
+    toast('Добавлено в дневник благодарности');
+  });
+
+  document.getElementById('gratitudeInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('addGratitude').click();
+  });
+
+  /* =========================================================
+     ДЫХАТЕЛЬНЫЙ ТРЕНАЖЁР 4-4-4-4
+  ========================================================= */
+  let breathTimer = null;
+  let breathRunning = false;
+  const phases = [
+    { name: 'Вдох', sec: 4, scale: 1.35 },
+    { name: 'Задержка', sec: 4, scale: 1.35 },
+    { name: 'Выдох', sec: 4, scale: 0.8 },
+    { name: 'Пауза', sec: 4, scale: 0.8 }
+  ];
+  let phaseIndex = 0, phaseLeft = 4;
+
+  const breathCircle = document.getElementById('breathCircle');
+  const breathPhase = document.getElementById('breathPhase');
+  const breathStatus = document.getElementById('breathStatus');
+  const breathToggle = document.getElementById('breathToggle');
+
+  function applyPhase() {
+    const p = phases[phaseIndex];
+    breathStatus.textContent = p.name;
+    breathPhase.textContent = phaseLeft;
+    breathCircle.style.transform = `scale(${p.scale})`;
+    breathCircle.style.transitionDuration = p.sec + 's';
+    breathCircle.classList.toggle('inhale', phaseIndex === 0 || phaseIndex === 1);
+  }
+
+  function tick() {
+    phaseLeft--;
+    if (phaseLeft <= 0) {
+      phaseIndex = (phaseIndex + 1) % phases.length;
+      phaseLeft = phases[phaseIndex].sec;
+    }
+    applyPhase();
+  }
+
+  breathToggle.addEventListener('click', () => {
+    breathRunning = !breathRunning;
+    if (breathRunning) {
+      phaseIndex = 0; phaseLeft = phases[0].sec;
+      applyPhase();
+      breathTimer = setInterval(tick, 1000);
+      breathToggle.textContent = 'Остановить';
+    } else {
+      clearInterval(breathTimer);
+      breathToggle.textContent = 'Запустить';
+      breathStatus.textContent = 'Готово';
+      breathCircle.style.transform = 'scale(1)';
+      breathCircle.style.transitionDuration = '0.6s';
+    }
+  });
+
+  /* =========================================================
+     ОНБОРДИНГ
+  ========================================================= */
+  const onboardingOverlay = document.getElementById('onboardingOverlay');
+  const onboardingSlides = document.querySelectorAll('.onboarding-slide');
+  const onboardingDots = document.getElementById('onboardingDots');
+  const onboardingNext = document.getElementById('onboardingNext');
+  const onboardingSkip = document.getElementById('onboardingSkip');
+  let onboardingStep = 0;
+
+  function renderOnboardingDots() {
+    onboardingDots.innerHTML = [0, 1, 2].map(i =>
+      `<span class="onboarding-dot ${i === onboardingStep ? 'active' : ''}"></span>`
+    ).join('');
+  }
+  function showOnboardingSlide(i) {
+    onboardingStep = i;
+    onboardingSlides.forEach(s => s.classList.toggle('active', Number(s.dataset.slide) === i));
+    renderOnboardingDots();
+    onboardingNext.textContent = i === 2 ? 'Начать →' : 'Далее →';
+  }
+  function openOnboarding() {
+    onboardingStep = 0;
+    showOnboardingSlide(0);
+    onboardingOverlay.classList.add('show');
+  }
+  function closeOnboarding() {
+    onboardingOverlay.classList.remove('show');
+    localStorage.setItem(KEYS.onboarding, '1');
+  }
+
+  onboardingNext.addEventListener('click', () => {
+    if (onboardingStep < 2) showOnboardingSlide(onboardingStep + 1);
+    else closeOnboarding();
+  });
+  onboardingSkip.addEventListener('click', closeOnboarding);
+  onboardingOverlay.addEventListener('click', (e) => {
+    if (e.target === onboardingOverlay) closeOnboarding();
+  });
+  document.getElementById('helpToggle').addEventListener('click', openOnboarding);
+
+  /* =========================================================
+     СТАРТ
+  ========================================================= */
+  updateBadge();
+  renderHome();
+  renderGratitude();
+  showWizardStep(1);
+  showRandomQuote();
+
+  if (!localStorage.getItem(KEYS.onboarding)) {
+    openOnboarding();
+  }
+  </script>
+</body>
+</html>
